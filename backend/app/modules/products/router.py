@@ -1,14 +1,16 @@
-from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from typing import Literal
+
+from fastapi import APIRouter, Depends, File, Form, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pymongo.database import Database
 
 from app.core.config import get_settings
-from app.core.dependencies import require_staff
+from app.core.dependencies import get_optional_user, is_staff, require_staff
 from app.core.errors import AppError
 from app.database.connection import get_db
 from app.integrations import media
-from app.modules.products import service
+from app.modules.products import catalog, service
 from app.modules.products.schemas import ProductIn, ProductPatch, VariantIn, VariantPatch
 from app.shared.responses import ok
 
@@ -21,6 +23,38 @@ def _drop_nulls(changes: dict, *fields: str) -> dict:
         if f in changes and changes[f] is None:
             changes.pop(f)
     return changes
+
+
+@router.get("")
+def list_products(
+    request: Request,
+    q: str | None = Query(None, max_length=100),
+    category: str | None = Query(None, max_length=80),
+    minPrice: int | None = Query(None, ge=0),
+    maxPrice: int | None = Query(None, ge=0),
+    inStock: bool | None = None,
+    featured: bool | None = None,
+    sort: Literal["relevance", "newest", "price_asc", "price_desc"] | None = None,
+    status: Literal["active", "draft", "archived", "all"] | None = None,
+    page: int = Query(1, ge=1),
+    limit: int = Query(20, ge=1, le=50),
+    viewer: dict | None = Depends(get_optional_user),
+    db: Database = Depends(get_db),
+):
+    statuses = ["active"]
+    if status and is_staff(viewer):  # only staff can see drafts and archived products
+        statuses = ["active", "draft", "archived"] if status == "all" else [status]
+    items, total = catalog.list_products(
+        db, q=q.strip() if q else None, category=category, min_price=minPrice, max_price=maxPrice,
+        in_stock=inStock, featured=featured, sort=sort, page=page, limit=limit, statuses=statuses,
+    )
+    return ok(request, items, {"page": page, "limit": limit, "total": total})
+
+
+@router.get("/{id_or_slug}")
+def get_product(id_or_slug: str, request: Request, viewer: dict | None = Depends(get_optional_user),
+                db: Database = Depends(get_db)):
+    return ok(request, catalog.product_detail(db, id_or_slug, is_staff(viewer)))
 
 
 @router.post("", status_code=201)

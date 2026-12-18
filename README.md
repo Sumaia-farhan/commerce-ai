@@ -46,8 +46,21 @@ Create the first admin (prompts for a password of 12+ characters):
 python -m scripts.create_admin
 ```
 
+## Running the frontend
+
+From `frontend/` (copy `.env.example` to `.env.local`):
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Log in with the admin from `create_admin` to reach `/admin`.
+
 ## Status
 
-Foundation done: scaffold, CI, transactions, indexes, auth (Argon2id, 15-min JWT, rotating
-refresh cookie + CSRF), roles, profile, admin users, store settings, categories, products, SKU variants
-with inventory records, validated image upload and publish checks. Next: Phase 1 (storefront, inventory & cart).
+- Foundation done: CI, transactions, indexes, auth, roles, settings, catalog backend.
+- Phase 1 done: public catalog search and product pages, inventory adjustments with history,
+  cart with signed quote, and screens for login, register, account, home, catalog, product,
+  cart, admin products and admin inventory.
+- Next: Phase 2 (checkout, orders and payments).

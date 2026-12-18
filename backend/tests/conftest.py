@@ -41,3 +41,65 @@ def client(db):
     from app.main import app
 
     return TestClient(app)  # no `with`: lifespan check is covered by test_database
+
+
+# ---------- shared helpers ----------
+
+PASSWORD = "correct-horse-battery"
+
+
+@pytest.fixture
+def login_as(client, db):
+    """login_as("staff") -> Authorization headers for a fresh user with that role."""
+    from app.modules.users.service import create_user
+
+    counter = iter(range(1000))
+
+    def _login(role: str = "customer") -> dict:
+        email = f"{role}{next(counter)}@example.com"
+        create_user(db, email, PASSWORD, role.title(), role=role)
+        res = client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
+        return {"Authorization": f"Bearer {res.json()['data']['accessToken']}"}
+
+    return _login
+
+
+@pytest.fixture
+def seed(db):
+    """Insert catalog data directly; API behaviour is covered by test_catalog.py."""
+    from datetime import UTC, datetime, timedelta
+
+    from bson import ObjectId
+
+    clock = iter(range(10_000))
+
+    def now():
+        return datetime(2026, 1, 1, tzinfo=UTC) + timedelta(seconds=next(clock))
+
+    class Seed:
+        def category(self, name: str, parent=None):
+            doc = {"name": name, "slug": name.lower().replace(" ", "-"), "description": None,
+                   "parentId": parent, "archivedAt": None, "createdAt": now(), "updatedAt": now()}
+            return db.categories.insert_one(doc).inserted_id
+
+        def product(self, category, title: str, variants=(("SKU", 1000, 5),), status="active",
+                    featured=False, description="A product.", tags=()):
+            created = now()
+            pid = db.products.insert_one({
+                "title": title, "slug": title.lower().replace(" ", "-"), "description": description,
+                "categoryId": category, "tags": list(tags), "status": status, "imageIds": [],
+                "featured": featured, "createdBy": ObjectId(), "createdAt": created, "updatedAt": created,
+            }).inserted_id
+            vids = []
+            for sku, price, on_hand, *rest in variants:
+                active = rest[0] if rest else True
+                vid = db.product_variants.insert_one({
+                    "productId": pid, "sku": sku, "label": sku, "attributes": {}, "priceMinor": price,
+                    "currency": "USD", "imageId": None, "active": active, "createdAt": now(), "updatedAt": now(),
+                }).inserted_id
+                db.inventory.insert_one({"variantId": vid, "onHand": on_hand, "reserved": 0,
+                                         "lowStockThreshold": 2, "version": 0, "createdAt": now(), "updatedAt": now()})
+                vids.append(vid)
+            return pid, vids
+
+    return Seed()

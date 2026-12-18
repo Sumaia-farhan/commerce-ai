@@ -28,3 +28,14 @@ def require_roles(*roles: str):
 
 require_staff = require_roles("staff", "admin")
 require_admin = require_roles("admin")
+
+
+def get_optional_user(request: Request, db: Database = Depends(get_db)) -> dict | None:
+    """Anonymous when no Authorization header; a bad token is still a 401 so the client can refresh."""
+    if not request.headers.get("Authorization"):
+        return None
+    return get_current_user(request, db)
+
+
+def is_staff(user: dict | None) -> bool:
+    return bool(user) and user["role"] in ("staff", "admin")

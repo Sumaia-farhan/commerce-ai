@@ -51,3 +51,16 @@ def new_opaque_token() -> str:
 
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def sign_claims(claims: dict, typ: str, ttl: timedelta) -> tuple[str, datetime]:
+    exp = datetime.now(UTC) + ttl
+    return jwt.encode({**claims, "typ": typ, "exp": exp}, _secret(), algorithm="HS256"), exp
+
+
+def verify_claims(token: str, typ: str) -> dict | None:
+    try:
+        claims = jwt.decode(token, _secret(), algorithms=["HS256"], options={"require": ["exp"]})
+    except jwt.PyJWTError:
+        return None
+    return claims if claims.get("typ") == typ else None

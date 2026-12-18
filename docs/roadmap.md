@@ -13,7 +13,7 @@ and ends with a working demo. Track each phase in its GitHub milestone and issue
 
 ---
 
-## Phase 1 — Storefront, Inventory & Cart
+## ✅ Phase 1 — Storefront, Inventory & Cart (done)
 
 **Goal:** a customer can browse, search and fill a cart; staff can manage catalog and stock from the UI.
 
