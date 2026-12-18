@@ -38,7 +38,7 @@ def test_register_login_and_me(client):
     headers = login(client, "ann@example.com")  # email match is case-insensitive
     me = client.get(f"{API}/users/me", headers=headers)
     assert me.status_code == 200
-    assert me.json()["data"]["email"] == "Ann@Example.com"
+    assert me.json()["data"]["email"] == "Ann@example.com"  # validator lowercases the domain
     assert "passwordHash" not in me.text
 
 
