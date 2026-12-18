@@ -40,6 +40,13 @@ python -m scripts.init_db
 This verifies a real transaction, creates all indexes and the store settings. The API also
 refuses to start if transactions don't work.
 
+Create the first admin (prompts for a password of 12+ characters):
+
+```
+python -m scripts.create_admin
+```
+
 ## Status
 
-Phase 1, Day 1 done: scaffold, CI, replica-set transaction check, indexes. Next: Day 2 (auth).
+Phase 1, Days 1–2 done: scaffold, CI, transactions, indexes, auth (Argon2id, 15-min JWT, rotating
+refresh cookie + CSRF), roles, profile, admin users and store settings. Next: Day 3 (catalog).

@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     mongodb_uri: str = "mongodb://localhost:27017/?replicaSet=rs0"
     mongodb_db: str = "commerceai"
 
+    jwt_secret: str = ""
+    jwt_access_minutes: int = 15
+    refresh_token_days: int = 7
+    cookie_secure: bool = False
+
 
 @lru_cache
 def get_settings() -> Settings:
