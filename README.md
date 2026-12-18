@@ -22,6 +22,24 @@ docs/       Spec and roadmap
 .github/    CI (installs dependencies and runs tests on GitHub, not locally)
 ```
 
+## Database setup
+
+MongoDB must run as a replica set (transactions are required). Configure `mongod` with
+`replication.replSetName: rs0`, restart it, then once in `mongosh`:
+
+```
+rs.initiate({_id:"rs0",members:[{_id:0,host:"localhost:27017"}]})
+```
+
+Then, from `backend/` (with `.env` copied from `.env.example`):
+
+```
+python -m scripts.init_db
+```
+
+This verifies a real transaction, creates all indexes and the store settings. The API also
+refuses to start if transactions don't work.
+
 ## Status
 
-Phase 1, Day 1: scaffold, `/api/v1/health`, CI. See the roadmap for what comes next.
+Phase 1, Day 1 done: scaffold, CI, replica-set transaction check, indexes. Next: Day 2 (auth).
