@@ -11,7 +11,7 @@ OpenRouter-powered shopping and business assistants.
 ## Docs
 
 - [System specification](docs/system-spec.md)
-- [Roadmap — 3 phases](docs/roadmap.md)
+- [Roadmap — phases](docs/roadmap.md)
 
 ## Layout
 
@@ -48,6 +48,6 @@ python -m scripts.create_admin
 
 ## Status
 
-Phase 1, Days 1–3 done: scaffold, CI, transactions, indexes, auth (Argon2id, 15-min JWT, rotating
+Foundation done: scaffold, CI, transactions, indexes, auth (Argon2id, 15-min JWT, rotating
 refresh cookie + CSRF), roles, profile, admin users, store settings, categories, products, SKU variants
-with inventory records, validated image upload and publish checks. Next: Day 4 (storefront catalog).
+with inventory records, validated image upload and publish checks. Next: Phase 1 (storefront, inventory & cart).
