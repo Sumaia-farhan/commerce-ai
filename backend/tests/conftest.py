@@ -82,7 +82,7 @@ def seed(db):
                    "parentId": parent, "archivedAt": None, "createdAt": now(), "updatedAt": now()}
             return db.categories.insert_one(doc).inserted_id
 
-        def product(self, category, title: str, variants=(("SKU", 1000, 5),), status="active",
+        def product(self, category, title: str, variants=None, status="active",
                     featured=False, description="A product.", tags=()):
             created = now()
             pid = db.products.insert_one({
@@ -91,6 +91,7 @@ def seed(db):
                 "featured": featured, "createdBy": ObjectId(), "createdAt": created, "updatedAt": created,
             }).inserted_id
             vids = []
+            variants = variants or [(title.upper().replace(" ", "-"), 1000, 5)]
             for sku, price, on_hand, *rest in variants:
                 active = rest[0] if rest else True
                 vid = db.product_variants.insert_one({
