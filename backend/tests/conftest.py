@@ -1,8 +1,10 @@
 import os
+import tempfile
 
 # Must be set before the app (and its cached settings) is imported.
 os.environ["MONGODB_DB"] = "commerceai_test"  # separate test DB, never the dev one
 os.environ.setdefault("JWT_SECRET", "test-only-secret-" + "x" * 40)
+os.environ["UPLOAD_ROOT"] = tempfile.mkdtemp(prefix="commerceai-uploads-")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

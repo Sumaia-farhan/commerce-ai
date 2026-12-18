@@ -48,5 +48,6 @@ python -m scripts.create_admin
 
 ## Status
 
-Phase 1, Days 1–2 done: scaffold, CI, transactions, indexes, auth (Argon2id, 15-min JWT, rotating
-refresh cookie + CSRF), roles, profile, admin users and store settings. Next: Day 3 (catalog).
+Phase 1, Days 1–3 done: scaffold, CI, transactions, indexes, auth (Argon2id, 15-min JWT, rotating
+refresh cookie + CSRF), roles, profile, admin users, store settings, categories, products, SKU variants
+with inventory records, validated image upload and publish checks. Next: Day 4 (storefront catalog).
